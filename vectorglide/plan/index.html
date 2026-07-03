@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vector Glide — ワイヤーフレーム Draft v1.0</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1a1a;--gray:#555;--muted:#888;--line:#ccc;--lined:#aaa;
+  --ph:#f6f6f6;--accent:#1a3a5c;
+  --tv:#8b1a1a;--tp:#1a3a8b;--tc:#1a6b2e;--tu:#6b4a00;--tx:#555;
+  --font:'Helvetica Neue','Hiragino Sans','Meiryo',sans-serif;
+}
+body{font-family:var(--font);font-size:14px;color:var(--ink);background:#e0e0e0;padding:0 0 64px}
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;background:var(--ink);display:flex;flex-wrap:wrap;gap:1px}
+.nav button{padding:9px 15px;font-size:11px;font-family:var(--font);letter-spacing:.06em;color:rgba(255,255,255,.5);background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.nav button:hover{color:#fff}
+.nav button.on{color:#fff;border-bottom-color:#fff}
+/* PAGE */
+.pg{display:none;background:#fff;max-width:820px;margin:0 auto;box-shadow:0 2px 20px rgba(0,0,0,.1)}
+.pg.on{display:block}
+.pg-hdr{display:flex;justify-content:space-between;align-items:baseline;padding:20px 28px 14px;border-bottom:1px solid var(--lined)}
+.pg-eyebrow{font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:3px}
+.pg-title{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.pg-num{font-size:11px;color:var(--muted)}
+.pg-ftr{border-top:1px solid var(--line);padding:10px 28px;display:flex;justify-content:space-between;font-size:10px;color:var(--muted);letter-spacing:.04em}
+/* BROWSER */
+.brw{border:1px solid var(--lined);margin:20px 28px;border-radius:4px;overflow:hidden}
+.brw-bar{background:#f0f0f0;border-bottom:1px solid var(--lined);padding:0 14px;height:38px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.brw-logo{font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--ink);white-space:nowrap}
+.brw-nav{display:flex;gap:18px;align-items:center;flex:1;justify-content:center}
+.brw-nav span{font-size:10px;letter-spacing:.07em;color:var(--gray);white-space:nowrap}
+.brw-nav .on{font-weight:700;color:var(--accent);border-bottom:1px solid var(--accent);padding-bottom:1px}
+.brw-shop{font-size:10px;border:.5px solid var(--lined);padding:3px 10px;background:#fff;color:var(--ink)}
+.brw-lang{font-size:10px;color:var(--muted);white-space:nowrap}
+.brw-ftr{background:#f8f8f8;border-top:1px solid var(--line);padding:0 14px;height:30px;display:flex;align-items:center;gap:16px}
+.brw-ftr span{font-size:10px;color:var(--muted)}
+/* SECTION */
+.sec{position:relative;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:none}
+.slbl{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--accent);padding:12px 14px 6px}
+.anno{position:absolute;right:14px;top:12px;text-align:right;font-size:10px;color:var(--muted)}
+/* PH */
+.ph{background:var(--ph);border:1px dashed var(--lined);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:12px;gap:5px;text-align:center;padding:12px}
+/* TAGS */
+.t{display:inline-block;font-size:10px;font-weight:700;white-space:nowrap}
+.t::before{content:'['}
+.t::after{content:']'}
+.tv{color:var(--tv)}.tp{color:var(--tp)}.tc{color:var(--tc)}.tu{color:var(--tu)}.tx{color:var(--tx)}
+.trow{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+/* HERO */
+.hero{height:240px;background:#ddd;border:1px dashed var(--lined);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative}
+.hero-mute{position:absolute;bottom:12px;right:12px;font-size:10px;border:.5px solid var(--lined);padding:3px 8px;color:var(--muted);background:#fff}
+/* STATEMENT */
+.stmt{border:1px solid var(--line);margin:0 14px 14px;padding:28px 40px;text-align:center}
+.stmt-main{font-size:14px;color:var(--ink);margin-bottom:5px;line-height:1.7}
+.stmt-eg{font-size:11px;color:var(--muted);margin-bottom:10px}
+.stmt-lnk{font-size:11px;color:var(--accent);letter-spacing:.06em}
+/* PRODUCT */
+.prod{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);margin:0 14px 14px}
+.prod.rev .p-ph{order:2}
+.prod.rev .p-body{order:1}
+.p-ph{background:var(--ph);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:180px;padding:12px;font-size:12px;color:var(--muted);text-align:center}
+.prod.rev .p-ph{border-right:none;border-left:1px solid var(--line)}
+.p-body{padding:20px 18px;display:flex;flex-direction:column;gap:7px;justify-content:center}
+.p-cat{font-size:10px;letter-spacing:.16em;color:var(--muted)}
+.p-name{font-size:15px;font-weight:700;color:var(--ink)}
+.p-desc{font-size:12px;color:var(--gray);line-height:1.7}
+.p-cta{font-size:11px;color:var(--accent);letter-spacing:.05em}
+/* NEWS STRIP */
+.news-box{border:1px solid var(--line);margin:0 14px 14px}
+.news-hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.news-hdr-t{font-size:12px;font-weight:700;letter-spacing:.08em}
+.news-all{font-size:11px;color:var(--accent)}
+.ni{display:flex;align-items:baseline;gap:9px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:12px}
+.ni:last-child{border-bottom:none}
+.ni-cat{font-size:10px;font-weight:700;white-space:nowrap}
+.ni-cat.ev{color:var(--tp)}.ni-cat.ac{color:var(--tu)}.ni-cat.inf{color:var(--tx)}
+.ni-t{color:var(--gray);flex:1}
+.ni-d{font-size:11px;color:var(--muted);white-space:nowrap}
+/* NOTE BANNER */
+.note{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--lined);border-bottom:2px solid var(--lined);margin:0 14px 14px}
+.note-ph{background:var(--ph);border:1px dashed var(--lined);display:flex;align-items:center;justify-content:center;min-height:95px;font-size:12px;color:var(--muted)}
+.note-body{padding:18px 22px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+.note-lnk{font-size:14px;color:var(--accent)}
+.note-desc{font-size:11px;color:var(--muted);line-height:1.6}
+/* PHI */
+.phi-kv{height:200px;background:var(--ph);border:1px dashed var(--lined);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+.phi-text{max-width:540px;margin:0 auto;padding:24px 14px;text-align:center;display:flex;flex-direction:column;gap:12px}
+.phi-h{font-size:16px;font-weight:700}
+.phi-p{font-size:12px;color:var(--gray);line-height:1.8}
+.phi-n{font-size:11px;color:var(--muted);font-style:italic}
+.phi-sub{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);margin:0 14px 14px}
+/* NEWS PAGE */
+.filters{display:flex;gap:4px;padding:14px 14px 6px;flex-wrap:wrap}
+.fbtn{font-size:11px;padding:5px 13px;border:1px solid var(--lined);color:var(--gray);background:#fff}
+.fbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.nl{border:1px solid var(--line);margin:0 14px}
+.nli{display:grid;grid-template-columns:80px 1fr auto;gap:12px;padding:14px;border-bottom:1px solid var(--line);align-items:start}
+.nli:last-child{border-bottom:none}
+.nli-cat{font-size:10px;font-weight:700}
+.nli-cat.ev{color:var(--tp)}.nli-cat.ac{color:var(--tu)}.nli-cat.inf{color:var(--tx)}
+.nli-title{font-size:13px;color:var(--ink);margin-bottom:3px}
+.nli-desc{font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:5px}
+.nli-cta{font-size:11px;color:var(--accent)}
+.nli-date{font-size:11px;color:var(--muted);white-space:nowrap}
+/* FACTORY */
+.svc{border:1px solid var(--line);margin:0 14px 14px;padding:18px}
+.svc-title{font-size:16px;font-weight:700;margin-bottom:5px}
+.svc-lead{font-size:12px;color:var(--gray);margin-bottom:14px;line-height:1.7}
+.svc-items{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.svc-item{border:1px solid var(--line);padding:9px 12px}
+.svc-item-t{font-size:12px;font-weight:700;margin-bottom:2px}
+.svc-item-d{font-size:11px;color:var(--muted)}
+.svc-cta{font-size:12px;color:var(--accent)}
+/* USER REG */
+.ureg{border:1px solid var(--line);margin:0 14px 14px;padding:18px}
+.ureg-lead{font-size:13px;font-weight:700;margin-bottom:12px}
+.ureg-bens{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.ureg-ben{border:1px solid var(--line);padding:9px 11px;font-size:11px;color:var(--gray)}
+.ureg-ben-n{font-weight:700;color:var(--ink);display:block;margin-bottom:2px;font-size:10px}
+.qr-note{font-size:11px;color:var(--gray);background:#fffbf0;border:1px solid #e0d080;padding:7px 11px;margin-bottom:12px}
+/* FORM */
+.frow{display:grid;gap:7px;margin-bottom:7px}
+.frow.c3{grid-template-columns:1fr 1fr 1fr}
+.frow.c2{grid-template-columns:1fr 1fr}
+.ff{border:1px solid var(--lined);height:33px;padding:0 9px;font-size:11px;color:var(--muted);display:flex;align-items:center;background:#fafafa}
+.fta{border:1px solid var(--lined);height:65px;padding:7px 9px;font-size:11px;color:var(--muted);background:#fafafa}
+.fn{font-size:11px;color:var(--muted);margin:5px 0}
+.fbtn-sub{display:inline-block;border:1px solid var(--ink);padding:7px 22px;font-size:12px;letter-spacing:.07em;color:var(--ink);margin-top:10px}
+/* CONTACT */
+.cnt{border:1px solid var(--line);margin:0 14px 14px;padding:18px}
+.cnt-title{font-size:16px;font-weight:700;margin-bottom:5px}
+.cnt-lead{font-size:12px;color:var(--gray);margin-bottom:14px;line-height:1.7}
+/* SITEMAP */
+.sm{padding:24px 28px}
+.sm-title{font-size:14px;font-weight:700;margin-bottom:18px}
+.sm-root{display:flex;justify-content:center;margin-bottom:10px}
+.sm-node{border:1px solid var(--accent);padding:8px 18px;font-size:11px;text-align:center;white-space:nowrap}
+.sm-node.ph2{border-color:var(--muted);border-style:dashed;color:var(--muted)}
+.sm-ch{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-bottom:7px}
+.sm-leg{font-size:11px;color:var(--muted);margin-top:12px}
+/* CHECKLIST */
+.cl-note{font-size:12px;color:var(--gray);padding:14px 28px}
+table.cl{width:100%;border-collapse:collapse;font-size:12px}
+table.cl th{text-align:left;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--accent);border-bottom:1.5px solid var(--ink);padding:8px 10px}
+table.cl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.cl tr:nth-child(even) td{background:#fafafa}
+.cb{color:var(--muted);font-size:14px}
+.cpg{color:var(--muted);font-size:11px}
+.cl-warn{margin:14px 0 0;padding:12px 14px;border:1px solid #c8b060;background:#fffbf0;font-size:12px;color:var(--gray);line-height:1.7}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <button class="on" onclick="sw(0,this)">TOP</button>
+  <button onclick="sw(1,this)">PHILOSOPHY</button>
+  <button onclick="sw(2,this)">NEWS & EVENTS</button>
+  <button onclick="sw(3,this)">Factory Service</button>
+  <button onclick="sw(4,this)">User Registration</button>
+  <button onclick="sw(5,this)">Contact</button>
+  <button onclick="sw(6,this)">素材チェックリスト</button>
+</nav>
+
+<!-- ══ TOP ══ -->
+<div class="pg on" id="p0">
+  <div class="pg-hdr">
+    <div><span class="pg-eyebrow">Vector Glide — Wireframe Draft v1.0 — 2026.06</span><span class="pg-title">TOPページ</span></div>
+    <span class="pg-num">Page 01 / 07</span>
+  </div>
+  <div class="brw">
+    <div class="brw-bar">
+      <span class="brw-logo">VECTOR GLIDE</span>
+      <nav class="brw-nav"><span>PHILOSOPHY</span><span>NEWS & EVENTS</span><span class="brw-shop">SHOP →</span></nav>
+      <span class="brw-lang">JP ／ EN</span>
+    </div>
+
+    <!-- ① HERO -->
+    <div class="sec">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px 4px">
+        <span class="slbl" style="padding:0">① Hero</span>
+        <span><span class="t tv">動画素材</span>&ensp;<span style="font-size:10px;color:var(--muted)">横16:9 / 15〜30秒 / ループ / デフォルトミュート</span></span>
+      </div>
+      <div class="hero">
+        <span style="font-size:13px;color:var(--gray)">動画　フルスクリーン背景</span>
+        <span style="font-size:11px;color:var(--muted)">テキストオーバーレイなし</span>
+        <span style="font-size:11px;color:var(--muted)">ヘッダーは透過オーバーレイ</span>
+        <span class="hero-mute">MUTE</span>
+      </div>
+    </div>
+
+    <!-- ② STATEMENT -->
+    <div class="sec" style="position:relative;padding:8px 0 0">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px 4px">
+        <span class="slbl" style="padding:0">② Statement</span>
+        <span class="t tc">コピー（日英）</span>
+      </div>
+      <div class="stmt">
+        <div style="font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:12px">Tagline（日英）</div>
+        <div class="stmt-main">ブランドを象徴する見出し（日英）</div>
+        <div style="font-size:12px;color:var(--gray);line-height:2;margin:14px auto 16px;max-width:440px;text-align:left;border-left:2px solid var(--lined);padding-left:16px">
+          補足テキスト（日英）4〜6行程度。<br>
+          日本製・ハンドメイドであること、乗り味へのこだわり、<br>長く愛される道具としての価値…などVGの良さを伝える文章。<br>
+          ※ 秋庭さんにご用意いただきます。
+        </div>
+        <div class="stmt-lnk">Our Philosophy →</div>
+      </div>
+      <div style="padding:0 14px 12px;font-size:11px;color:var(--muted)">※ PHILOSOPHYページへの導線。</div>
+    </div>
+
+    <!-- ③ SKI -->
+    <div class="sec" style="padding:8px 0 0;position:relative">
+      <span class="slbl">③ SKI</span>
+      <div class="prod">
+        <div class="p-ph"><span>メイン写真</span><span style="font-size:11px">滑走シーン推奨</span></div>
+        <div class="p-body">
+          <div class="p-cat">SKI</div>
+          <div class="p-name">カテゴリ見出し（日英）</div>
+          <div class="p-desc">説明文 2〜4行（日英）<br>ブランドとしての位置づけ</div>
+          <div class="p-cta">View Collection → WHITE TIME</div>
+          <div class="trow"><span class="t tp">写真</span><span class="t tc">コピー（日英）</span><span class="t tx">Ph.2 詳細ページへ展開</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ④ TELEMARK -->
+    <div class="sec" style="padding:8px 0 0;position:relative">
+      <span class="slbl">④ TELEMARK SKI</span>
+      <div class="prod rev">
+        <div class="p-body">
+          <div class="p-cat">TELEMARK SKI</div>
+          <div class="p-name">カテゴリ見出し（日英）</div>
+          <div class="p-desc">説明文 2〜4行（日英）<br>テレマークとしての独自性</div>
+          <div class="p-cta">View Collection → WHITE TIME</div>
+          <div class="trow"><span class="t tp">写真</span><span class="t tc">コピー（日英）</span><span class="t tx">Ph.2 詳細ページへ展開</span></div>
+        </div>
+        <div class="p-ph"><span>メイン写真</span><span style="font-size:11px">滑走シーン推奨</span></div>
+      </div>
+    </div>
+
+    <!-- ⑤ SNOWBOARD -->
+    <div class="sec" style="padding:8px 0 0;position:relative">
+      <span class="slbl">⑤ SNOWBOARD</span>
+      <div class="prod">
+        <div class="p-ph"><span>メイン写真</span><span style="font-size:11px">滑走シーン推奨</span></div>
+        <div class="p-body">
+          <div class="p-cat">SNOWBOARD</div>
+          <div class="p-name">カテゴリ見出し（日英）</div>
+          <div class="p-desc">説明文 2〜4行（日英）<br>スキーとの技術的つながり</div>
+          <div class="p-cta">View Collection → WHITE TIME</div>
+          <div class="trow"><span class="t tp">写真</span><span class="t tc">コピー（日英）</span><span class="t tx">Ph.2 詳細ページへ展開</span></div>
+        </div>
+      </div>
+      <div style="padding:4px 14px 10px;font-size:11px;color:var(--muted)">※ ③④⑤の写真・テキストは左右を交互に配置し、スクロールにリズムをつけます。</div>
+    </div>
+
+    <!-- ⑥ NEWS & EVENTS -->
+    <div class="sec" style="padding:8px 0 0;position:relative">
+      <span class="slbl">⑥ News & Events</span>
+      <div class="news-box" style="margin-bottom:14px">
+        <div class="news-hdr"><span class="news-hdr-t">NEWS & EVENTS</span><span class="news-all">All →</span></div>
+        <div class="ni"><span class="ni-cat ev">[Event]</span><span class="ni-t">イベント・試乗会タイトル</span><span class="ni-d">2025.12</span></div>
+        <div class="ni"><span class="ni-cat ac">[Academy]</span><span class="ni-t">アカデミー・スクールタイトル</span><span class="ni-d">2025.11</span></div>
+        <div class="ni"><span class="ni-cat inf">[Info]</span><span class="ni-t">お知らせタイトル</span><span class="ni-d">2025.10</span></div>
+      </div>
+      <div style="padding:0 14px 12px;font-size:11px;color:var(--muted)">※ WordPress CMSで管理。カテゴリタグで絞り込み可。</div>
+    </div>
+
+    <!-- note バナー -->
+    <div class="sec" style="padding:8px 0 0;position:relative">
+      <span class="slbl" style="color:var(--gray)">note バナー（独立配置・フッター直前）</span>
+      <div class="note" style="margin-bottom:0">
+        <div class="note-ph"><span>写真</span></div>
+        <div class="note-body">
+          <div class="note-lnk">Stories on note →</div>
+          <div class="note-desc">テキストなし。写真＋リンクのみ。装飾を加えない。</div>
+          <div class="trow"><span class="t tp">写真</span><span class="t tu">note URL</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="brw-ftr"><span>Factory Service</span><span>User Registration</span><span>Contact</span><span>Company</span><span>Privacy Policy</span></div>
+  </div>
+  <div class="pg-ftr"><span>Vector Glide Website Renewal — Wireframe Draft — 2026.06</span><span>1 / 7</span></div>
+</div>
+
+<!-- ══ PHILOSOPHY ══ -->
+<div class="pg" id="p1">
+  <div class="pg-hdr">
+    <div><span class="pg-eyebrow">Vector Glide — Wireframe Draft v1.0 — 2026.06</span><span class="pg-title">PHILOSOPHYページ</span></div>
+    <span class="pg-num">Page 02 / 07</span>
+  </div>
+  <div class="brw">
+    <div class="brw-bar">
+      <span class="brw-logo">VECTOR GLIDE</span>
+      <nav class="brw-nav"><span class="on">PHILOSOPHY</span><span>NEWS & EVENTS</span><span class="brw-shop">SHOP →</span></nav>
+      <span class="brw-lang">JP ／ EN</span>
+    </div>
+    <div class="sec" style="position:relative">
+      <span class="slbl">キービジュアル</span>
+      <div class="anno"><span class="t tp">写真</span></div>
+      <div class="phi-kv"><span style="font-size:13px;color:var(--gray)">キービジュアル写真</span><span style="font-size:11px">山・雪山・工房など</span></div>
+    </div>
+    <div class="sec" style="padding:8px 0 0;position:relative">
+      <span class="slbl">本文</span>
+      <div class="anno"><span class="t tc">コピー（日英）</span></div>
+      <div style="border:1px solid var(--line);margin:0 14px 14px">
+        <div class="phi-text">
+          <div class="phi-h">フィロソフィー見出し（日英）</div>
+          <div class="phi-p">本文①　ブランドの誕生・背景（日英）</div>
+          <div class="phi-p">本文②　素材・製法へのこだわり（日英）</div>
+          <div class="phi-p">本文③　山・自然・滑り手への向き合い方（日英）</div>
+          <div class="phi-n">※ 代表・秋庭氏の原稿をベースに整理・ブラッシュアップ予定<br>（海外向けに「所有欲」「Made in Japanの職人性」を強化）</div>
+        </div>
+      </div>
+    </div>
+    <div class="sec" style="padding:8px 0 0;position:relative">
+      <span class="slbl">サブビジュアル</span>
+      <div class="anno"><span class="t tp">写真 ×2</span></div>
+      <div class="phi-sub">
+        <div class="ph" style="height:140px;border:none"><span class="ph">工房・職人の写真</span></div>
+        <div class="ph" style="height:140px;border:none"><span class="ph">製作工程の写真</span></div>
+      </div>
+    </div>
+    <div class="brw-ftr"><span>Factory Service</span><span>User Registration</span><span>Contact</span><span>Company</span><span>Privacy Policy</span></div>
+  </div>
+  <div class="pg-ftr"><span>Vector Glide Website Renewal — Wireframe Draft — 2026.06</span><span>2 / 7</span></div>
+</div>
+
+<!-- ══ NEWS & EVENTS ══ -->
+<div class="pg" id="p2">
+  <div class="pg-hdr">
+    <div><span class="pg-eyebrow">Vector Glide — Wireframe Draft v1.0 — 2026.06</span><span class="pg-title">NEWS & EVENTSページ</span></div>
+    <span class="pg-num">Page 03 / 07</span>
+  </div>
+  <div class="brw">
+    <div class="brw-bar">
+      <span class="brw-logo">VECTOR GLIDE</span>
+      <nav class="brw-nav"><span>PHILOSOPHY</span><span class="on">NEWS & EVENTS</span><span class="brw-shop">SHOP →</span></nav>
+      <span class="brw-lang">JP ／ EN</span>
+    </div>
+    <div class="sec" style="padding:14px 14px 0">
+      <div style="font-size:16px;font-weight:700;letter-spacing:.08em;margin-bottom:12px">NEWS & EVENTS</div>
+      <div class="filters">
+        <span class="fbtn on">すべて</span><span class="fbtn">イベント</span><span class="fbtn">アカデミー</span><span class="fbtn">お知らせ</span>
+      </div>
+      <div style="font-size:11px;color:var(--muted);padding:4px 0 12px">※ WordPress CMSで管理。カテゴリタグで絞り込み可。</div>
+      <div class="nl">
+        <div class="nli">
+          <div class="nli-cat ev">[Event]</div>
+          <div><div class="nli-title">イベント・試乗会タイトル</div><div class="nli-desc">概要テキスト 1〜2行。</div><div class="nli-cta">チケット購入 → WHITE TIME</div></div>
+          <div class="nli-date">2025.12</div>
+        </div>
+        <div class="nli">
+          <div class="nli-cat ac">[Academy]</div>
+          <div><div class="nli-title">アカデミー・スクールタイトル</div><div class="nli-desc">概要テキスト 1〜2行。</div><div class="nli-cta">申込み → WHITE TIME</div></div>
+          <div class="nli-date">2025.11</div>
+        </div>
+        <div class="nli">
+          <div class="nli-cat inf">[Info]</div>
+          <div><div class="nli-title">お知らせタイトル</div><div class="nli-desc">概要テキスト 1〜2行。</div></div>
+          <div class="nli-date">2025.10</div>
+        </div>
+      </div>
+    </div>
+    <div class="brw-ftr" style="margin-top:16px"><span>Factory Service</span><span>User Registration</span><span>Contact</span><span>Company</span><span>Privacy Policy</span></div>
+  </div>
+  <div class="pg-ftr"><span>Vector Glide Website Renewal — Wireframe Draft — 2026.06</span><span>3 / 7</span></div>
+</div>
+
+<!-- ══ FACTORY SERVICE ══ -->
+<div class="pg" id="p3">
+  <div class="pg-hdr">
+    <div><span class="pg-eyebrow">Vector Glide — Wireframe Draft v1.0 — 2026.06</span><span class="pg-title">Factory Serviceページ</span></div>
+    <span class="pg-num">Page 04 / 07</span>
+  </div>
+  <div class="brw">
+    <div class="brw-bar">
+      <span class="brw-logo">VECTOR GLIDE</span>
+      <nav class="brw-nav"><span>PHILOSOPHY</span><span>NEWS & EVENTS</span><span class="brw-shop">SHOP →</span></nav>
+      <span class="brw-lang">JP ／ EN</span>
+    </div>
+    <div class="sec" style="position:relative">
+      <span class="slbl">キービジュアル</span>
+      <div class="anno"><span class="t tp">写真</span></div>
+      <div class="ph" style="height:160px;border:1px dashed var(--lined);border-radius:0"><span>工房・作業の写真</span></div>
+    </div>
+    <div class="sec" style="padding:8px 0 0;position:relative">
+      <span class="slbl">概要・サービス内容</span>
+      <div class="anno"><span class="t tc">コピー（日英）／料金表</span></div>
+      <div class="svc">
+        <div class="svc-title">Factory Service</div>
+        <div class="svc-lead">サービス概要テキスト（日英）</div>
+        <div class="svc-items">
+          <div class="svc-item"><div class="svc-item-t">サービス項目①　例：チューンナップ</div><div class="svc-item-d">内容・料金・期間の目安（日英）</div></div>
+          <div class="svc-item"><div class="svc-item-t">サービス項目②　例：リペア</div><div class="svc-item-d">内容・料金・期間の目安（日英）</div></div>
+          <div class="svc-item"><div class="svc-item-t">サービス項目③</div><div class="svc-item-d">内容・料金・期間の目安（日英）</div></div>
+        </div>
+        <div class="svc-cta">お問い合わせはこちら → Contact</div>
+      </div>
+    </div>
+    <div class="brw-ftr"><span>Factory Service</span><span>User Registration</span><span>Contact</span><span>Company</span><span>Privacy Policy</span></div>
+  </div>
+  <div class="pg-ftr"><span>Vector Glide Website Renewal — Wireframe Draft — 2026.06</span><span>4 / 7</span></div>
+</div>
+
+<!-- ══ USER REGISTRATION ══ -->
+<div class="pg" id="p4">
+  <div class="pg-hdr">
+    <div><span class="pg-eyebrow">Vector Glide — Wireframe Draft v1.0 — 2026.06</span><span class="pg-title">User Registrationページ</span></div>
+    <span class="pg-num">Page 05 / 07</span>
+  </div>
+  <div class="brw">
+    <div class="brw-bar">
+      <span class="brw-logo">VECTOR GLIDE</span>
+      <nav class="brw-nav"><span>PHILOSOPHY</span><span>NEWS & EVENTS</span><span class="brw-shop">SHOP →</span></nav>
+      <span class="brw-lang">JP ／ EN</span>
+    </div>
+    <div class="sec" style="padding:8px 0 0;position:relative">
+      <span class="slbl">会員特典</span>
+      <div class="anno"><span class="t tc">コピー（日英）</span></div>
+      <div class="ureg">
+        <div class="ureg-lead">User Registration — 登録するメリットの紹介（日英）</div>
+        <div class="ureg-bens">
+          <div class="ureg-ben"><span class="ureg-ben-n">特典①</span>イベント・試乗会への優先ご案内</div>
+          <div class="ureg-ben"><span class="ureg-ben-n">特典②</span>アカデミーへの優先参加</div>
+          <div class="ureg-ben"><span class="ureg-ben-n">特典③</span>メンテナンス・チューンナップ割引</div>
+          <div class="ureg-ben"><span class="ureg-ben-n">特典④</span>新製品・限定情報のご案内</div>
+        </div>
+      </div>
+    </div>
+    <div class="sec" style="padding:8px 0 0;position:relative">
+      <span class="slbl">登録フォーム</span>
+      <div class="anno"><span class="t tx">収集項目は先方と確認</span></div>
+      <div style="padding:0 14px 14px">
+        <div class="qr-note">※ 商品付属のQRコードからもこのページに直接アクセス可能</div>
+        <div class="frow c3"><div class="ff">お名前 / Name</div><div class="ff">メールアドレス / Email</div><div class="ff">お使いの製品 / Product</div></div>
+        <div class="frow"><div class="ff">購入店舗・年度など / Purchase info</div></div>
+        <div class="fbtn-sub">登録する / Register</div>
+      </div>
+    </div>
+    <div class="brw-ftr"><span>Factory Service</span><span>User Registration</span><span>Contact</span><span>Company</span><span>Privacy Policy</span></div>
+  </div>
+  <div class="pg-ftr"><span>Vector Glide Website Renewal — Wireframe Draft — 2026.06</span><span>5 / 7</span></div>
+</div>
+
+<!-- ══ CONTACT ══ -->
+<div class="pg" id="p5">
+  <div class="pg-hdr">
+    <div><span class="pg-eyebrow">Vector Glide — Wireframe Draft v1.0 — 2026.06</span><span class="pg-title">Contactページ＋サイト構成図</span></div>
+    <span class="pg-num">Page 06 / 07</span>
+  </div>
+  <div class="brw">
+    <div class="brw-bar">
+      <span class="brw-logo">VECTOR GLIDE</span>
+      <nav class="brw-nav"><span>PHILOSOPHY</span><span>NEWS & EVENTS</span><span class="brw-shop">SHOP →</span></nav>
+      <span class="brw-lang">JP ／ EN</span>
+    </div>
+    <div class="sec" style="padding:8px 0 0;position:relative">
+      <span class="slbl">お問い合わせ</span>
+      <div class="anno"><span class="t tc">案内テキスト（日英）</span><br><span class="t tx">問い合わせ種別は先方と確認</span></div>
+      <div class="cnt">
+        <div class="cnt-title">Contact</div>
+        <div class="cnt-lead">お問い合わせ前の案内テキスト（日英）／返信目安・対応時間など</div>
+        <div class="frow"><div class="ff">お名前 / Name</div></div>
+        <div class="frow"><div class="ff">メールアドレス / Email</div></div>
+        <div class="frow"><div class="ff">お問い合わせ種別 / Category</div></div>
+        <div class="fta">お問い合わせ内容 / Message</div>
+        <div class="fn" style="margin-top:9px">※ プライバシーポリシーへの同意チェックボックスを設置</div>
+        <div class="fbtn-sub">送信する / Send</div>
+      </div>
+    </div>
+    <div class="brw-ftr"><span>Factory Service</span><span>User Registration</span><span>Contact</span><span>Company</span><span>Privacy Policy</span></div>
+  </div>
+  <div class="sm">
+    <div class="sm-title">サイト構成図（参考）</div>
+    <div class="sm-root"><div class="sm-node">HOME（TOP）</div></div>
+    <div class="sm-ch">
+      <div class="sm-node">PHILOSOPHY</div>
+      <div class="sm-node">NEWS & EVENTS</div>
+      <div class="sm-node">Factory Service</div>
+      <div class="sm-node">User Registration</div>
+      <div class="sm-node">Contact</div>
+    </div>
+    <div class="sm-ch">
+      <div class="sm-node">Company</div>
+      <div class="sm-node">Privacy Policy</div>
+    </div>
+    <div style="margin-top:16px;border-top:1px dashed var(--lined);padding-top:14px">
+      <div style="font-size:12px;font-weight:700;color:var(--gray);margin-bottom:8px">TOPページ内　プロダクトセクション（縦積み）</div>
+      <div class="sm-ch">
+        <div class="sm-node">SKI<br><span style="font-size:10px;color:var(--muted)">→ WHITE TIME</span></div>
+        <div class="sm-node">TELEMARK SKI<br><span style="font-size:10px;color:var(--muted)">→ WHITE TIME</span></div>
+        <div class="sm-node">SNOWBOARD<br><span style="font-size:10px;color:var(--muted)">→ WHITE TIME</span></div>
+      </div>
+      <div style="margin-top:10px">
+        <div class="sm-node ph2" style="display:inline-block">Ph.2：各カテゴリの詳細ページ（シリーズ・モデル別）</div>
+      </div>
+    </div>
+    <div class="sm-leg">実線＝Phase 1で実装　／　点線＝Phase 2以降の構想</div>
+  </div>
+  <div class="pg-ftr"><span>Vector Glide Website Renewal — Wireframe Draft — 2026.06</span><span>6 / 7</span></div>
+</div>
+
+<!-- ══ CHECKLIST ══ -->
+<div class="pg" id="p6">
+  <div class="pg-hdr">
+    <div><span class="pg-eyebrow">Vector Glide — Wireframe Draft v1.0 — 2026.06</span><span class="pg-title">素材チェックリスト</span></div>
+    <span class="pg-num">Page 07 / 07</span>
+  </div>
+  <div style="padding:0 28px 28px">
+    <div class="cl-note" style="padding:16px 0 14px">先方にご用意いただく素材・コンテンツの一覧です。打ち合わせ時にご確認ください。</div>
+    <table class="cl">
+      <thead><tr><th style="width:36px"></th><th>素材・コンテンツ</th><th style="width:80px">種別</th><th style="width:130px">対象ページ</th></tr></thead>
+      <tbody>
+        <tr><td class="cb">□</td><td>Hero用　ループ動画（横16:9 / 15〜30秒推奨）</td><td><span class="t tv">動画</span></td><td class="cpg">TOP</td></tr>
+        <tr><td class="cb">□</td><td>SKIのメイン写真（滑走シーン推奨）</td><td><span class="t tp">写真</span></td><td class="cpg">TOP</td></tr>
+        <tr><td class="cb">□</td><td>TELEMARK SKIのメイン写真（滑走シーン推奨）</td><td><span class="t tp">写真</span></td><td class="cpg">TOP</td></tr>
+        <tr><td class="cb">□</td><td>SNOWBOARDのメイン写真（滑走シーン推奨）</td><td><span class="t tp">写真</span></td><td class="cpg">TOP</td></tr>
+        <tr><td class="cb">□</td><td>note バナー用写真</td><td><span class="t tp">写真</span></td><td class="cpg">TOP</td></tr>
+        <tr><td class="cb">□</td><td>note のURL</td><td><span class="t tu">URL</span></td><td class="cpg">TOP</td></tr>
+        <tr><td class="cb">□</td><td>ブランドステートメント（一文・日英）</td><td><span class="t tc">コピー</span></td><td class="cpg">TOP</td></tr>
+        <tr><td class="cb">□</td><td>SKI / TELEMARK / SNOWBOARD　各説明文（日英）</td><td><span class="t tc">コピー</span></td><td class="cpg">TOP</td></tr>
+        <tr><td class="cb">□</td><td>PHILOSOPHYキービジュアル写真</td><td><span class="t tp">写真</span></td><td class="cpg">PHILOSOPHY</td></tr>
+        <tr><td class="cb">□</td><td>工房・職人・製作工程の写真（2点以上）</td><td><span class="t tp">写真</span></td><td class="cpg">PHILOSOPHY</td></tr>
+        <tr><td class="cb">□</td><td>フィロソフィー本文（日英）※原稿あり・ブラッシュアップ予定</td><td><span class="t tc">コピー</span></td><td class="cpg">PHILOSOPHY</td></tr>
+        <tr><td class="cb">□</td><td>Factory Service　工房・作業の写真</td><td><span class="t tp">写真</span></td><td class="cpg">Factory Service</td></tr>
+        <tr><td class="cb">□</td><td>サービス内容・料金・対応期間（日英）</td><td><span class="t tc">コピー</span></td><td class="cpg">Factory Service</td></tr>
+        <tr><td class="cb">□</td><td>会員特典の内容詳細（日英）</td><td><span class="t tc">コピー</span></td><td class="cpg">User Registration</td></tr>
+        <tr><td class="cb">□</td><td>登録フォームの収集項目（確認）</td><td><span class="t tx">確認事項</span></td><td class="cpg">User Registration</td></tr>
+        <tr><td class="cb">□</td><td>お問い合わせ種別（確認）</td><td><span class="t tx">確認事項</span></td><td class="cpg">Contact</td></tr>
+        <tr><td class="cb">□</td><td>会社概要テキスト（日英）</td><td><span class="t tc">コピー</span></td><td class="cpg">Company</td></tr>
+        <tr><td class="cb">□</td><td>プライバシーポリシー（日英）</td><td><span class="t tc">コピー</span></td><td class="cpg">Privacy Policy</td></tr>
+      </tbody>
+    </table>
+    <div class="cl-warn"><strong>素材提供の〆切について</strong><br>コーディング開始前（7月上旬）までにご提供ください。動画素材は特に制作期間が必要なため、早めにご確認をお願いします。</div>
+  </div>
+  <div class="pg-ftr"><span>Vector Glide Website Renewal — Wireframe Draft — 2026.06</span><span>7 / 7</span></div>
+</div>
+
+<script>
+function sw(i,btn){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on'));
+  document.getElementById('p'+i).classList.add('on');
+  btn.classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
